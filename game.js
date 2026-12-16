@@ -8,6 +8,7 @@ const createPrivateButton = document.querySelector("#createPrivateButton");
 const lobbyStatus = document.querySelector("#lobbyStatus");
 const lobbyList = document.querySelector("#lobbyList");
 const joinPrivateForm = document.querySelector("#joinPrivateForm");
+const joinPrivateButton = joinPrivateForm.querySelector('button[type="submit"]');
 const inviteCodeInput = document.querySelector("#inviteCode");
 const roomPanel = document.querySelector("#roomPanel");
 const roomLabel = document.querySelector("#roomLabel");
@@ -85,6 +86,8 @@ let lastMessageAt = 0;
 let messageTimer = 0;
 let worldSeed = null;
 let heldTool;
+let reconnectDelay = 1000;
+let reconnectTimer = null;
 
 function showMessage(text) {
   messageBox.textContent = text;
@@ -95,6 +98,22 @@ function showMessage(text) {
 
 function sendNetwork(payload) {
   if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify(payload));
+}
+
+function setLobbyControlsEnabled(enabled) {
+  createPublicButton.disabled = !enabled;
+  createPrivateButton.disabled = !enabled;
+  joinPrivateButton.disabled = !enabled;
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  const delay = reconnectDelay;
+  reconnectDelay = Math.min(reconnectDelay * 2, 10000);
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connect();
+  }, delay);
 }
 
 function playerName() {
@@ -151,11 +170,29 @@ function enterRoom(payload) {
 }
 
 function connect() {
-  socket = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/multiplayer`);
-  socket.addEventListener("open", () => {
-    lobbyStatus.textContent = "Choose a public lobby or create your own.";
+  const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/multiplayer`;
+  let connection;
+  try {
+    connection = new WebSocket(url);
+  } catch {
+    lobbyStatus.textContent = `Invalid server address: ${url}. Open the game through npm start.`;
+    scheduleReconnect();
+    return;
+  }
+  socket = connection;
+  setLobbyControlsEnabled(false);
+  connection.addEventListener("open", () => {
+    if (socket !== connection) return;
+    reconnectDelay = 1000;
+    setLobbyControlsEnabled(true);
+    if (currentRoom && started) {
+      lobbyStatus.textContent = "Rejoining your lobby…";
+      sendNetwork({ type: "join", code: currentRoom.code, name: playerName() });
+    } else {
+      lobbyStatus.textContent = "Choose a public lobby or create your own.";
+    }
   });
-  socket.addEventListener("message", (event) => {
+  connection.addEventListener("message", (event) => {
     let payload;
     try {
       payload = JSON.parse(event.data);
@@ -187,13 +224,17 @@ function connect() {
       }
     }
   });
-  socket.addEventListener("close", () => {
-    lobbyStatus.textContent = "Connection lost. Reload the page to reconnect.";
-    createPublicButton.disabled = true;
-    createPrivateButton.disabled = true;
+  connection.addEventListener("close", () => {
+    if (socket !== connection) return;
+    setLobbyControlsEnabled(false);
+    lobbyStatus.textContent = `Can't reach ${url}. Use the page served by npm start (not a static preview); retrying…`;
+    if (started) showMessage("Connection lost. Reconnecting to the forest…");
+    scheduleReconnect();
   });
-  socket.addEventListener("error", () => {
-    lobbyStatus.textContent = "Could not connect to the forest server.";
+  connection.addEventListener("error", () => {
+    if (socket === connection) {
+      lobbyStatus.textContent = `WebSocket connection failed: ${url}. Make sure the game server is running.`;
+    }
   });
 }
 
@@ -918,5 +959,6 @@ function animate(now) {
   renderer.render(scene, camera);
 }
 
+setLobbyControlsEnabled(false);
 connect();
 requestAnimationFrame(animate);

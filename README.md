@@ -13,6 +13,8 @@ Open `http://localhost:8080` in a browser. Players connect to the same server to
 see one another, share resources, fight monsters, and build defenses. Create a
 public lobby to list it for everyone on the server, or create a private lobby
 and share its invite code. Set `PORT` to change the server port.
+The page and multiplayer WebSocket must both come from this Node server; do not
+open `index.html` directly or use a static-only preview server.
 
 ## Classes and controls
 
