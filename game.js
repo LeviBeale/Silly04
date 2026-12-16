@@ -88,6 +88,7 @@ let worldSeed = null;
 let heldTool;
 let reconnectDelay = 1000;
 let reconnectTimer = null;
+let connectionTimeout = null;
 
 function showMessage(text) {
   messageBox.textContent = text;
@@ -171,6 +172,7 @@ function enterRoom(payload) {
 
 function connect() {
   const url = `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/multiplayer`;
+  lobbyStatus.textContent = `Connecting to ${url}…`;
   let connection;
   try {
     connection = new WebSocket(url);
@@ -183,6 +185,8 @@ function connect() {
   setLobbyControlsEnabled(false);
   connection.addEventListener("open", () => {
     if (socket !== connection) return;
+    clearTimeout(connectionTimeout);
+    connectionTimeout = null;
     reconnectDelay = 1000;
     setLobbyControlsEnabled(true);
     if (currentRoom && started) {
@@ -226,6 +230,8 @@ function connect() {
   });
   connection.addEventListener("close", () => {
     if (socket !== connection) return;
+    clearTimeout(connectionTimeout);
+    connectionTimeout = null;
     setLobbyControlsEnabled(false);
     lobbyStatus.textContent = `Can't reach ${url}. Use the page served by npm start (not a static preview); retrying…`;
     if (started) showMessage("Connection lost. Reconnecting to the forest…");
@@ -233,9 +239,14 @@ function connect() {
   });
   connection.addEventListener("error", () => {
     if (socket === connection) {
-      lobbyStatus.textContent = `WebSocket connection failed: ${url}. Make sure the game server is running.`;
+      lobbyStatus.textContent = `WebSocket connection failed: ${url}. Check that the Node game server is running on this port.`;
     }
   });
+  connectionTimeout = setTimeout(() => {
+    if (socket !== connection || connection.readyState !== WebSocket.CONNECTING) return;
+    lobbyStatus.textContent = `Connection to ${url} timed out. Check that the Node game server is running on this port. Retrying…`;
+    connection.close();
+  }, 5000);
 }
 
 createPublicButton.addEventListener("click", () => sendNetwork({
@@ -873,8 +884,8 @@ function updateMovement(dt) {
   if (isFrozen || (!forward && !strafe)) return;
   const magnitude = Math.hypot(forward, strafe) || 1;
   const speed = keys.has("shift") ? 8 : 5;
-  const dx = (Math.sin(player.yaw) * forward + Math.cos(player.yaw) * strafe) / magnitude * speed * dt;
-  const dz = (Math.cos(player.yaw) * forward - Math.sin(player.yaw) * strafe) / magnitude * speed * dt;
+  const dx = (Math.sin(player.yaw) * forward - Math.cos(player.yaw) * strafe) / magnitude * speed * dt;
+  const dz = (Math.cos(player.yaw) * forward + Math.sin(player.yaw) * strafe) / magnitude * speed * dt;
   let x = THREE.MathUtils.clamp(player.x + dx, -48, 48);
   let z = THREE.MathUtils.clamp(player.z + dz, -48, 48);
 
@@ -913,7 +924,7 @@ function onMouseClick() {
 canvas.addEventListener("click", onMouseClick);
 window.addEventListener("mousemove", (event) => {
   if (document.pointerLockElement !== canvas || !started) return;
-  player.yaw += event.movementX * 0.0022;
+  player.yaw -= event.movementX * 0.0022;
   player.pitch = THREE.MathUtils.clamp(player.pitch - event.movementY * 0.0018, -1.35, 1.35);
 });
 window.addEventListener("keydown", (event) => {
