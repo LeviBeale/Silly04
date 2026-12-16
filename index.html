@@ -31,6 +31,10 @@
         <span>THE FOREST ISN'T EMPTY</span>
         <strong>Gather. Build. Survive.</strong>
       </section>
+      <section id="mushroomPanel" aria-label="Heartmushroom health">
+        <div class="mushroom-heading"><span>HEARTMUSHROOM</span><strong id="mushroomHealth">3000 / 3000</strong></div>
+        <div class="mushroom-track"><span id="mushroomFill"></span></div>
+      </section>
 
       <div id="crosshair"><i></i></div>
       <div id="targetPrompt"></div>
@@ -58,9 +62,22 @@
         <div class="panel">
           <p class="eyebrow">A CO-OP FOREST SURVIVAL GAME</p>
           <h1>Nightfall</h1>
-          <p class="intro">The woods grow more dangerous every night. Gather what you can, build together, and hold out until morning.</p>
+          <p class="intro">The woods grow more dangerous every night. Play solo with class bots or gather together, build defenses, and hold out until morning.</p>
           <label class="field-label" for="playerName">Your name</label>
           <input id="playerName" maxlength="20" value="Wanderer" autocomplete="nickname" />
+          <label class="field-label code-label" for="inviteCode">Private lobby code · 3 letters or numbers</label>
+          <input id="inviteCode" maxlength="3" placeholder="ABC" aria-label="Three-character private lobby code" autocomplete="off" />
+          <label class="field-label solo-label" for="soloClass">Choose your solo class</label>
+          <div class="solo-actions">
+            <select id="soloClass" aria-label="Choose your solo class">
+              <option value="builder">Builder</option>
+              <option value="fighter">Fighter</option>
+              <option value="miner">Miner</option>
+              <option value="mage">Mage</option>
+              <option value="engineer">Engineer</option>
+            </select>
+            <button id="createSoloButton" type="button">Play solo with bots</button>
+          </div>
           <div class="lobby-actions">
             <button id="createPublicButton" type="button">Create public lobby</button>
             <button id="createPrivateButton" type="button">Create private lobby</button>
@@ -71,8 +88,7 @@
             <div id="lobbyList"><div class="empty-lobbies">No public lobbies yet</div></div>
           </section>
           <form id="joinPrivateForm">
-            <input id="inviteCode" maxlength="6" placeholder="INVITE CODE" aria-label="Private lobby invite code" />
-            <button type="submit">Join private</button>
+            <button type="submit">Join private lobby using this code</button>
           </form>
           <div class="controls">WASD move · Shift sprint · Mouse look · Click attack/harvest/build · 1–6 class actions · Esc unlock mouse</div>
         </div>
