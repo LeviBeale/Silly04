@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Whisperwood: Nightfall</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "/vendor/three/three.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <canvas id="game"></canvas>
+
+    <div id="hud">
+      <header class="topbar">
+        <div class="brand">WHISPERWOOD <span>NIGHTFALL</span></div>
+        <div id="waveLabel">NIGHT 1 <span>00:00</span></div>
+        <div id="roomPanel">
+          <span id="roomLabel"></span>
+          <button id="copyCodeButton" type="button">Invite code</button>
+          <button id="leaveButton" type="button">Leave</button>
+        </div>
+      </header>
+
+      <section id="objective">
+        <span>THE FOREST ISN'T EMPTY</span>
+        <strong>Gather. Build. Survive.</strong>
+      </section>
+
+      <div id="crosshair"><i></i></div>
+      <div id="targetPrompt"></div>
+      <div id="message" role="status"></div>
+
+      <aside id="partyPanel">
+        <div class="panel-heading">YOUR PARTY</div>
+        <div id="partyRoster"></div>
+      </aside>
+
+      <aside id="statusPanel">
+        <div id="className">WANDERER</div>
+        <div class="health-row">
+          <div class="health-track"><span id="healthFill"></span></div>
+          <span id="healthText">100 / 100</span>
+        </div>
+        <div class="resource-row"><span>WOOD</span><strong id="woodCount">0</strong><span>METAL</span><strong id="metalCount">0</strong></div>
+        <div class="resource-row"><span>APPLES</span><strong id="appleCount">0</strong></div>
+        <div id="toolHint"></div>
+      </aside>
+
+      <div id="hotbar"></div>
+
+      <div id="startScreen">
+        <div class="panel">
+          <p class="eyebrow">A CO-OP FOREST SURVIVAL GAME</p>
+          <h1>Nightfall</h1>
+          <p class="intro">The woods grow more dangerous every night. Gather what you can, build together, and hold out until morning.</p>
+          <label class="field-label" for="playerName">Your name</label>
+          <input id="playerName" maxlength="20" value="Wanderer" autocomplete="nickname" />
+          <div class="lobby-actions">
+            <button id="createPublicButton" type="button">Create public lobby</button>
+            <button id="createPrivateButton" type="button">Create private lobby</button>
+          </div>
+          <div id="lobbyStatus" role="status">Connecting to the forest server…</div>
+          <section class="lobby-section">
+            <div class="section-title">PUBLIC LOBBIES <span>Join a world</span></div>
+            <div id="lobbyList"><div class="empty-lobbies">No public lobbies yet</div></div>
+          </section>
+          <form id="joinPrivateForm">
+            <input id="inviteCode" maxlength="6" placeholder="INVITE CODE" aria-label="Private lobby invite code" />
+            <button type="submit">Join private</button>
+          </form>
+          <div class="controls">WASD move · Shift sprint · Mouse look · Click attack/harvest/build · 1–6 class actions · Esc unlock mouse</div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="game.js"></script>
+  </body>
+</html>
