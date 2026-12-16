@@ -364,6 +364,7 @@ body {
   padding: 16px;
   background: radial-gradient(circle at 50% 42%, rgba(12, 20, 13, 0.37), rgba(5, 10, 7, 0.88));
   transition: opacity 0.45s ease;
+  pointer-events: auto;
 }
 
 #startScreen.hidden {
